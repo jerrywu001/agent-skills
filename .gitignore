@@ -1,0 +1,45 @@
+# Private local work: drafts, images, screenshots and generated previews.
+.local/
+.agent-work/
+.work/
+
+# Known private review state, even outside the default local work directory.
+**/review-session.json
+**/review-approval.json
+**/review-sync.json
+**/review-sync.lock
+**/review-qr.png
+
+# Credentials. Only deliberately sanitized example templates may be committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local environments, dependencies and caches.
+.venv/
+venv/
+node_modules/
+__pycache__/
+__pypackages__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs and process metadata.
+*.log
+*.pid
+
+# OS and editor-local files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

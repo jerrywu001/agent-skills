@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="review-id" content="{{REVIEW_ID}}"><meta name="ui-version" content="glass-3">
+<title>文章预览</title>
+<script src="theme.js"></script><link rel="stylesheet" href="review.css">
+<script src="interaction.js" defer></script><script src="review.js" defer></script>
+</head>
+<body data-view="reading">
+<!-- UI craft reference: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. -->
+<div class="scene" aria-hidden="true">{{SCENE}}</div>
+<header class="toolbar">
+  <div class="brand"><button id="backButton" class="icon-button" type="button" aria-label="返回正文" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-5a3 3 0 0 0-3 3v14a4 4 0 0 1 4-3h4z"/></svg><span id="pageLabel">文章预览</span></div>
+  <div class="toolbar-actions"><button type="button" id="viewButton" class="text-button" aria-controls="decision">进度</button><button type="button" id="themeToggle" class="icon-button" aria-label="切换到深色主题" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8.5 8.5 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button type="button" id="hideArticle" class="icon-button" aria-label="临时收起文章" aria-expanded="true" aria-controls="reading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.3A11 11 0 0 1 12 4c5.8 0 9 8 9 8a19 19 0 0 1-3.4 4.7M6.4 6.4A20 20 0 0 0 3 12s3.2 8 9 8a11 11 0 0 0 4.2-.9"/></svg></button></div>
+</header>
+<div id="concealed" class="concealed" hidden><h1>内容已收起</h1><p>点右上角即可继续阅读，确认记录不会改变</p></div>
+<main id="reading">
+  <article id="articlePage" class="article-shell"><div class="article-inner"><p id="notice" class="notice">本机预览 · 正在连接</p><h1>{{TITLE}}</h1><figure class="hero">{{COVER}}</figure><div class="article-body">{{BODY}}</div><p class="end-note">预览字体与 X 可能不同，内容与配图按本版保存</p><button id="endReview" class="primary" type="button">审阅与确认</button></div></article>
+  <section id="decision" class="progress-shell" aria-labelledby="statusTitle" hidden>
+    <p class="eyebrow">这一版的审稿进度</p>
+    <div id="statusPanel" class="feedback" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"><h2 id="statusTitle">正在连接电脑</h2><p id="status">正在读取这版文章的确认记录</p><p id="connectionStatus" class="connection-status"></p></div>
+    <button id="retry" class="secondary retry" type="button" hidden>重新检查连接</button>
+    <div id="articleSummary" class="article-summary"><div class="summary-cover">{{THUMB}}</div><div><span>当前文章</span><h3>{{TITLE}}</h3></div></div>
+    <ol id="syncSteps" class="steps" aria-label="同步阶段" hidden>
+      <li id="stepConfirm"><span class="step-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><h3>你已确认</h3><p>这版内容已保存在电脑</p></div></li>
+      <li id="stepReceive"><span class="step-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><h3>助手已接收</h3><p>继续处理你确认的这一版</p></div></li>
+      <li id="stepSave"><span class="step-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v5h4M9 12h6M9 16h4"/></svg></span><div><h3 id="saveStepTitle">保存到 X 草稿</h3><p id="saveStepNote">完成后在这里查看结果</p></div></li>
+    </ol>
+    <div id="approvalForm" class="approval-form" hidden><label class="consent"><input id="consent" type="checkbox" disabled>我已看过正文和配图，允许同步这版草稿</label><div class="actions"><button id="approve" class="primary" type="button" disabled>确认这版文章</button><button id="needsChanges" class="secondary" type="button" disabled>还需要修改</button></div></div>
+    <a id="draftLink" class="primary draft-link" hidden target="_blank" rel="noopener noreferrer">打开 X 草稿</a>
+    <p class="progress-foot">只保存草稿，发布仍由你决定</p><button id="readAgain" class="quiet-button" type="button">返回正文</button>
+  </section>
+  <footer><details><summary>预览与连接说明</summary><p>手机和电脑需在同一可信局域网，电脑不能休眠。链接有时效，请勿转发；局域网 HTTP 不等于加密或匿名。确认会保存在电脑，不依赖助手先开始等待。原对话暂停时，可回到对话说“继续同步草稿”。</p></details></footer>
+</main>
+<aside id="dock" class="dock" aria-label="审稿操作"><div class="dock-state"><span id="dockDot" class="state-dot"></span><span id="dockLabel">正在连接电脑</span></div><button id="dockAction" type="button">审阅与确认</button></aside>
+</body></html>

@@ -1,0 +1,6 @@
+# Markdown compilation.
+Markdown>=3.5,<4
+
+# Local QR generation and image checks; no hosted QR service.
+qrcode[pil]>=7.4
+Pillow>=10

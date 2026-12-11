@@ -1,0 +1,28 @@
+# init writes your personal copy, account references and images here.
+/data/
+
+# Keep local article work and compiled output out of the source distribution.
+/.local/
+/work/
+/compiled/
+**/manifest.json
+**/body.html
+
+# Review URLs contain access tokens. Receipts and QR codes are private too.
+**/review-session.json
+**/review-approval.json
+**/review-sync.json
+**/review-sync.lock
+**/review-qr.png
+
+# Also protect this folder when installed separately in another Git repository.
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+.DS_Store
