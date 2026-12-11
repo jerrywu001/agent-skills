@@ -3,6 +3,17 @@
 .agent-work/
 .work/
 
+# Per-user Skill data; public templates live outside these directories.
+skills/*/data/
+skills/personal-writing/references/author-preferences.md
+
+# Generated scene approvals, media exports and source receipts.
+**/review.json
+**/production.json
+**/export-ledger.json
+**/source-log.md
+**/pdoom-source.json
+
 # Known private review state, even outside the default local work directory.
 **/review-session.json
 **/review-approval.json

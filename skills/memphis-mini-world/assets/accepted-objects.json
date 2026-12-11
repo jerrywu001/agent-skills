@@ -1,0 +1,22 @@
+{
+  "referenceIntent": "accepted-output",
+  "origin": "Crops from the code-drawn scene accepted in this conversation; not the original reference author artwork.",
+  "sourceVisualRevision": "3c7c307c212535813c97f67d17573ec1ed63a45682c25d02290c34c4c2391645",
+  "sourceFrame": 108,
+  "sourceRgbaSha256": "d156120f676087a74f60538f6346a6d28e5bf24f843e644b754189ec6e5606c8",
+  "cropBounds": [
+    [
+      580,
+      295,
+      795,
+      530
+    ],
+    [
+      600,
+      522,
+      680,
+      580
+    ]
+  ],
+  "scope": "Object silhouette, proportions and detail density only; not city layout, object counts, camera route or mandatory statue colors."
+}

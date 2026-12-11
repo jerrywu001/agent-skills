@@ -1,0 +1,2 @@
+# Optional contact-sheet helper only; other bundled Python utilities use the standard library.
+Pillow>=10

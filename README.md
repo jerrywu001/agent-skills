@@ -1,8 +1,8 @@
 # Agent Skills
 
-我自己使用和维护的 AI Agent Skills，先开源两套文章草稿工作流：X Articles 和知乎。后续继续往这个仓库添加。
+我自己使用和维护的 AI Agent Skills，包含文章写作、X / 知乎草稿、小红书小工具开发和代码视频创作。每个目录都是可独立安装的完整 Skill。
 
-这不是自动发布机器人。**两套 Skill 都默认只保存草稿，不点击发布；不会替你登录、读取 Cookie/Token，或通过私有发布接口绕过网页。**
+这不是自动发布机器人。**X 和知乎工作流默认只保存草稿，不点击发布；不会替你登录、读取 Cookie/Token，或通过私有发布接口绕过网页。** 其他 Skill 的开发、生成或安装授权也不等于发布、付费调用或修改账号的授权。
 
 ## 当前 Skills
 
@@ -10,6 +10,10 @@
 | --- | --- | --- |
 | `x-article-draft` | 将本地 Markdown / 在线成稿排入 X Articles 草稿；也支持根据当前聊天写本地稿，手机确认后再同步，以及本机结尾引导设置 | [使用说明](skills/x-article-draft/README.md) · [执行规范](skills/x-article-draft/SKILL.md) |
 | `zhihu-article-publisher` | 将 Markdown / 在线文章搬入知乎回答或图文文章草稿，补图、整理标题、开启目录并核对保存结果 | [使用说明](skills/zhihu-article-publisher/README.md) · [执行规范](skills/zhihu-article-publisher/SKILL.md) |
+| `pdoom-vibe-video` | 源码优先的代码视频工作流：镜头规划、pdoom-video 原生引擎复用、预览与导出；不附上游引擎 | [使用说明](skills/pdoom-vibe-video/README.md) · [执行规范](skills/pdoom-vibe-video/SKILL.md) |
+| `xiaohongshu-minitool` | 研究、开发、适配和检查小红书小工具；每次核对当前官方规范与开发口令，不代替官方审计器 | [使用说明](skills/xiaohongshu-minitool/README.md) · [执行规范](skills/xiaohongshu-minitool/SKILL.md) |
+| `personal-writing` | 确定文章主线、事实材料与作者表达，按需配合独立的 humanizer 精修；不附私人偏好 | [使用说明](skills/personal-writing/README.md) · [执行规范](skills/personal-writing/SKILL.md) |
+| `memphis-mini-world` | 用 Canvas 制作固定孟菲斯微缩世界动画，先交付四张样帧，当前版本获确认后再渲染全片 | [使用说明](skills/memphis-mini-world/README.md) · [执行规范](skills/memphis-mini-world/SKILL.md) |
 
 ## 安装
 
@@ -20,9 +24,13 @@
 ```bash
 npx skills add jerrywu001/agent-skills --skill x-article-draft
 npx skills add jerrywu001/agent-skills --skill zhihu-article-publisher
+npx skills add jerrywu001/agent-skills --skill pdoom-vibe-video
+npx skills add jerrywu001/agent-skills --skill xiaohongshu-minitool
+npx skills add jerrywu001/agent-skills --skill personal-writing
+npx skills add jerrywu001/agent-skills --skill memphis-mini-world
 ```
 
-CLI 会让你选择目标 Agent；需要本机已有 Node.js / npm。它安装 Skill 文件，**不会自动替你配置浏览器工具或安装 Python 依赖**。执行任何安装前，请先审阅代码和依赖。
+CLI 会根据交互选择或当前环境识别目标 Agent，默认项目级安装，显式加 `-g` 才是用户级全局安装。当前已核对的 Skills CLI 需要 Node.js 22.20+ / npm；版本要求以 CLI 自身说明为准。它安装 Skill 文件，**不会自动替你配置浏览器工具、安装 Python 依赖或视频引擎**。执行任何安装前，请先审阅代码和依赖。
 
 ### 手动安装
 
@@ -30,23 +38,35 @@ CLI 会让你选择目标 Agent；需要本机已有 Node.js / npm。它安装 S
 git clone https://github.com/jerrywu001/agent-skills.git
 ```
 
-也可以通过仓库页面的 **Code → Download ZIP** 下载。把 `skills/` 下需要的完整子目录放进当前客户端支持的 Skill 目录，再按该客户端的方式重新加载。只复制 `SKILL.md` 不够，相关 `references/`、`scripts/`、`ui/` 也要一起保留。
+也可以通过仓库页面的 **Code → Download ZIP** 下载。把 `skills/` 下需要的完整子目录放进当前客户端支持的 Skill 目录，再按该客户端的方式重新加载。只复制 `SKILL.md` 不够，相关 `references/`、`scripts/`、`assets/`、`ui/`、许可与忽略规则也要一起保留。
 
 ## 使用前提
 
-- Agent 能读取本地文件，并能使用连接**现有、已登录 Chrome** 的浏览器工具，例如 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)。不另开独立 profile，不使用无头浏览器。
-- 浏览器工具需能可靠地对精确目标进行后台操作。工具不支持时应停止并说明，不自动切前台补救。本库不附带作者本机的浏览器包装器，也不会修改你的 MCP、浏览器或系统配置。
-- X 路线需要账号具备 Articles 创作资格；知乎路线需要已登录且有对应回答或文章的编辑权限。
-- `x-article-draft` 的本地辅助脚本建议 Python 3.10+。需要时在隔离环境安装依赖：
+Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每个 Skill 都需要浏览器、Python 或媒体工具。
 
-  ```bash
-  python3 -m venv .venv
-  .venv/bin/python -m pip install -r skills/x-article-draft/requirements.txt
-  ```
+| Skill | 主要运行条件 |
+| --- | --- |
+| `x-article-draft` | 现有、已登录 Chrome 和后台浏览器工具；X Articles 创作资格；辅助脚本建议 Python 3.10+，依赖见包内 `requirements.txt` |
+| `zhihu-article-publisher` | 现有、已登录 Chrome、后台浏览器工具及对应编辑权限；无额外 Python 依赖 |
+| `pdoom-vibe-video` | Python 3.9+、Git；抽帧拼图辅助脚本可选 Pillow；实际视频需另行取得 pdoom-video 源码及其要求的 Bun、Chrome、FFmpeg 等环境 |
+| `xiaohongshu-minitool` | 辅助脚本 Python 3.9+ 标准库，公开文档抓取另需 curl；真实开发/上传还需本次官方口令和相关平台权限 |
+| `personal-writing` | 无额外脚本或服务依赖；humanizer 为可选独立搭档，不随包附送 |
+| `memphis-mini-world` | 现有可见 Chrome / Canvas 2D、Python 3.9+ / Pillow；可选导出脚手架 Node.js 22，像素数值比较另需 NumPy；成片需 FFmpeg / ffprobe |
 
-  让 Agent 使用该环境的 Python 运行脚本即可；不需要替换系统 Python。知乎 Skill 本身是文档工作流，没有额外 Python 运行时依赖。
+涉及网页自动化时，可用 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) 等已经配置、获准的工具。草稿工作流要求精确定位后台目标，不另开独立 profile、不用无头浏览器、不自动切前台补救；Memphis 同样复用现有可见 Chrome。其他运行细节以对应 Skill 与实际引擎为准。本库不附作者本机的浏览器包装器，也不会因安装 Skill 就修改 MCP、浏览器或系统配置。
 
-- 聊天成稿可配合你已安装的写作、润色或生图 Skill；这些工具和账户不包含在本仓库中。生图不是同步已有成稿的前提，不能擅自安装、购买或更换付费服务。
+需要 Python 依赖时在隔离环境安装，例如：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r skills/x-article-draft/requirements.txt
+# 按需换成 skills/pdoom-vibe-video/requirements.txt
+# 或 skills/memphis-mini-world/requirements.txt
+```
+
+让 Agent 使用该环境的 Python，不替换系统 Python。pdoom 的源码引导脚本只在执行相应工作流、源码缺失时尝试克隆上游，不自动安装引擎依赖；仅安装 Skill 文件不会执行该脚本。
+
+聊天成稿可配合本库的 `personal-writing` 或你已安装的润色、生图 Skill。其他工具与账户不包含在本仓库中；生图不是同步已有成稿的前提，不能擅自安装、购买或更换付费服务。
 
 ## 使用示例
 
@@ -77,11 +97,35 @@ git clone https://github.com/jerrywu001/agent-skills.git
 保存、刷新和预览后交付草稿链接，不点击发布回答。
 ```
 
+## 其他使用示例
+
+```text
+使用 pdoom-vibe-video，基于实际 pdoom-video 引擎制作一个原创代码视频预览。
+先读取本地源码与相关接口，使用独立创作目录，不改参考仓库。
+```
+
+```text
+使用 xiaohongshu-minitool，检查这个小工具 ZIP 的结构与兼容风险。
+先核对当前官方规范，只审查，不上传、不提交审核、不发布。
+```
+
+```text
+使用 personal-writing，根据我提供的材料起草文章，保留事实与使用条件。
+缺少必要的本人经历时先问，不编造；有 humanizer 时再精修。
+```
+
+```text
+使用 memphis-mini-world 做一个春天的江南水乡早市动画。
+先展示同一实现的四张样帧，等我确认当前版本后再渲染全片。
+```
+
 ## 哪些文件不能提交
 
-发布内容只包含通用说明、源码、界面和测试，**不包含作者的账号设置、文章、图片或审稿会话**。忽略规则分为仓库根目录和 `x-article-draft` 子目录两层：
+发布内容只包含通用说明、源码、界面、测试及少量可公开的自绘风格示例，**不包含作者的私人账号设置、文章配图、写作反馈或审稿会话**。忽略规则分为仓库根目录和各 Skill 子目录两层：
 
-- `skills/x-article-draft/data/`：`init` 生成的个人结尾文案、配图和设置。首次安装不带这些文件，功能默认关闭，由使用者自行设置。
+- `skills/*/data/`：个人数据。X 的 `init` 结尾文案、图片和设置首次安装不带，功能默认关闭；`personal-writing` 的真实偏好也放在这里或用户指定的私有位置，公开版仅附空模板。
+- 视频项目的样帧、成片、音轨、帧序列、审批/生产状态和源码追踪记录：放在独立工作区，不混入 Skill 目录；包内 `assets/` 的模板和自绘对象示例不属于私人运行产物。
+- 小红书官方文档全文、官方归档、账号开发口令和管理凭证：不随通用包分发；本包保留带日期的能力归纳、官方链接及取文档脚本。
 - `manifest.json`、`body.html`、`review-session.json`、确认收据、同步状态及 `review-qr.png`：可能含完整正文、本机路径、访问口令或授权记录，不随源码发布。
 - `.local/`、`.agent-work/`、`.work/`：本机稿件、导入副本、截图、预览产物等工作文件，请放在这些忽略目录或仓库外。
 - `.env`、密钥文件、虚拟环境、依赖目录、缓存、日志和 PID 文件。
@@ -97,7 +141,18 @@ python3 -m unittest discover -s skills/x-article-draft/tests -p 'test_*.py' -v
 node --test skills/x-article-draft/tests/*.test.cjs
 ```
 
-Node 测试使用内置测试框架，需要 Node.js 18+；浏览器工具本身可能有更高的版本要求，以其官方说明为准。测试覆盖本地编译、设置存储、确认/回执、访问边界、前端交互及受限选区辅助，**不等于真实 X / 知乎页面联调或发布测试**。
+Node 测试使用内置测试框架，需要 Node.js 18+；浏览器工具本身可能有更高的版本要求，以其官方说明为准。X 测试覆盖本地编译、设置存储、确认/回执、访问边界、前端交互及受限选区辅助，**不等于真实 X / 知乎页面联调或发布测试**。
+
+新增三个脚本型 Skill 的离线测试：
+
+```bash
+python3 -m unittest discover -s skills/pdoom-vibe-video/tests -p 'test_*.py' -v
+python3 -m unittest discover -s skills/xiaohongshu-minitool/tests -p 'test_*.py' -v
+python3 -m unittest discover -s skills/memphis-mini-world/tests -p 'test_*.py' -v
+node --test skills/memphis-mini-world/tests/*.test.mjs
+```
+
+这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom GPU 渲染、真实小红书 SDK / 官方审核、实际 Chrome 全片导出或用户审批通过；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
 
 两站的编辑器与工具接口会变化，操作时仍须观察当前页面、核对目标与权限，不能把文档中的历史控件、DOM、页号或 `[selected]` 标记当作稳定 API 或系统前台状态的证明。验收失败就报告，不以“工具调用成功”冒充已保存。
 
@@ -105,4 +160,4 @@ Node 测试使用内置测试框架，需要 Node.js 18+；浏览器工具本身
 
 ## 许可
 
-[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎及浏览器工具维护方没有官方关联，不承诺绕过平台限制。
+[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎、小红书、pdoom-video 及浏览器工具维护方没有官方关联，不承诺绕过平台限制。各 Skill 自带许可文件，方便独立安装时保留授权；官方资料、外部引擎和第三方素材不因本仓库的 MIT 许可而获得重新授权。

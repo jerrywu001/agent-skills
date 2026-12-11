@@ -1,0 +1,4 @@
+# PNG decoding, frame contracts and receiver validation.
+Pillow>=10
+# Only needed for the optional pixel/PSNR comparison helper.
+numpy>=1.24

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "styleVersion": "1.1.0",
+  "scene": "",
+  "seed": null,
+  "format": {
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "durationSeconds": 20,
+    "frameCount": 1200
+  },
+  "palette": {
+    "paper": "#FFFCF5",
+    "yellow": "#FFC93C",
+    "pink": "#FF8DB5",
+    "cobalt": "#2E5BE6",
+    "coral": "#FF5A5F",
+    "mint": "#A9E6C6",
+    "sky": "#8DD3F6",
+    "lavender": "#D3BEFF",
+    "ink": "#25214A"
+  },
+  "referenceImages": [],
+  "design": {
+    "preserve": [],
+    "translate": [],
+    "explicitLocks": [],
+    "inferred": []
+  },
+  "window": {
+    "x": 108,
+    "y": 96,
+    "width": 864,
+    "height": 720,
+    "radius": 64,
+    "particleFringePx": 28,
+    "introEndFrame": 144,
+    "outroStartFrame": 1110
+  },
+  "camera": {
+    "projection": "auto",
+    "intent": "browse",
+    "route": null,
+    "pan": {
+      "east": 140,
+      "north": 70
+    },
+    "zoom": {
+      "from": 1.0,
+      "to": 1.06
+    },
+    "rotationDeg": {
+      "from": -0.75,
+      "to": 0.75
+    }
+  },
+  "captions": {
+    "titleZh": "",
+    "titleEn": "",
+    "seasonZh": "春",
+    "seasonEn": "Spring",
+    "descriptionZh": "",
+    "descriptionEn": ""
+  },
+  "coordinates": {
+    "mode": "illustrative",
+    "anchor": {
+      "lat": 0.0,
+      "lon": 0.0
+    },
+    "source": null,
+    "metersPerWorldUnit": 1.0,
+    "labelZh": "示意坐标",
+    "labelEn": "Illustrative"
+  },
+  "events": [],
+  "safety": {
+    "required": false,
+    "minimumClearance": null,
+    "forbiddenPairs": [],
+    "groundLayers": ["ground"]
+  },
+  "audio": {
+    "enabled": true,
+    "bpm": 84,
+    "sampleRate": 48000,
+    "channels": 2,
+    "pentatonicMidi": [60, 62, 64, 67, 69, 72, 74, 76],
+    "integratedLufsTarget": -18,
+    "truePeakDbtpMax": -1
+  },
+  "preview": {
+    "frames": [48, 300, 720, 1152],
+    "playbackStartFrame": 0,
+    "posterFrame": 0,
+    "columns": 2,
+    "cellSize": 540,
+    "output": "preview/contact-sheet.png"
+  },
+  "production": {
+    "inputs": {
+      "visual": ["index.html", "scene.js", "preview.js"],
+      "assets": ["assets/**"]
+    },
+    "sources": [],
+    "batchSize": 20,
+    "encoding": {
+      "video": "h264",
+      "pixelFormat": "yuv420p",
+      "colorMatrix": "bt709",
+      "range": "tv",
+      "audio": "aac"
+    }
+  }
+}

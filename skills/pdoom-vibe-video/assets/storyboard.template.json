@@ -1,0 +1,309 @@
+{
+  "schema_version": 3,
+  "title": "信号的旅程（示例）",
+  "duration": 12,
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "audio_required": false,
+  "scenes": [
+    {
+      "id": "origin",
+      "start": 0,
+      "end": 3,
+      "visual": "一粒暖色光点沿纸面墨线移动，轨迹构成一条简洁的曲线。",
+      "motion": "曲线沿弧长绘制，末端光点轻微加速。",
+      "camera": "固定近景",
+      "technique": "Canvas2D path + seeded grain",
+      "entry": "米白纸面和左下光点",
+      "exit": "中心圆形光点",
+      "transition_in": {
+        "type": "cut",
+        "duration": 0,
+        "anchor": "",
+        "handoff": {
+          "outgoing": "无（开场）",
+          "incoming": "左下光点",
+          "invariants": [],
+          "intent": "从空白建立视觉秩序"
+        }
+      },
+      "review_times": [
+        0,
+        1.5,
+        2.983333333
+      ],
+      "motif_state": "暖色光点在墨线上游走，末端归于中心。",
+      "shots": [
+        {
+          "id": "draw",
+          "start": 0,
+          "end": 3,
+          "purpose": "建立母题",
+          "visual": "纸面曲线逐渐绘出",
+          "camera": {
+            "primary": "static",
+            "secondary": [],
+            "space": "2d",
+            "projection": "2d",
+            "path": "固定画框",
+            "target": "光点",
+            "fov": "无（平面构图）",
+            "roll": "0°",
+            "focus": "全清晰",
+            "easing": "inOutCubic",
+            "constraints": [
+              "主体不意外离开构图；无非预期裁切"
+            ]
+          },
+          "motion": "按时间计算笔迹与光点，末端落在中心。",
+          "typography": {
+            "role": "none",
+            "intent": "无文字，集中注意力于形态。"
+          },
+          "events": [
+            {
+              "at": 2.6,
+              "trigger": "semantic",
+              "action": "光点归中",
+              "duration": 0.4
+            }
+          ],
+          "source_refs": [
+            "app/src/scenes/open.ts",
+            "app/src/scenes/_motifs.ts"
+          ],
+          "review": [
+            "单根路径可辨",
+            "末帧中心光点与下一幕对齐"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "start": 3,
+      "end": 8,
+      "visual": "圆形光点变成立体发光球，线条扩展为轨道。",
+      "motion": "轨道依次展开，球体沿弧线运动。",
+      "camera": "缓慢环绕并拉远",
+      "technique": "Three.js geometry + camera",
+      "entry": "同一中心位置与大小的光球",
+      "exit": "轨道围成圆环",
+      "transition_in": {
+        "type": "match-cut",
+        "duration": 0,
+        "anchor": "前镜光点与本镜球体在切点匹配位置、颜色和大小",
+        "handoff": {
+          "outgoing": "中心圆形光点",
+          "incoming": "相同屏幕位置的球体投影",
+          "invariants": [
+            "中心位置",
+            "初始投影尺寸",
+            "暖色信号"
+          ],
+          "intent": "二维进入三维"
+        }
+      },
+      "review_times": [
+        3,
+        5.5,
+        7.983333333
+      ],
+      "motif_state": "同一暖色圆点作为发光球及圆形轨道中心。",
+      "shots": [
+        {
+          "id": "orbit",
+          "start": 3,
+          "end": 6.5,
+          "purpose": "揭示空间深度",
+          "visual": "球体与轨道展开",
+          "camera": {
+            "primary": "orbit",
+            "secondary": [],
+            "space": "3d",
+            "projection": "perspective",
+            "path": "绕中心球体从正视角至斜视角",
+            "target": "中心球体",
+            "fov": "50° 垂直 FOV",
+            "roll": "0°",
+            "focus": "全清晰",
+            "easing": "inOutCubic",
+            "constraints": [
+              "主体不意外离开构图；无非预期裁切"
+            ]
+          },
+          "motion": "轨道依次展开，光点保持稳定。",
+          "typography": {
+            "role": "none",
+            "intent": "无文字，集中注意力于形态。"
+          },
+          "events": [],
+          "source_refs": [
+            "app/src/scenes/loss.ts",
+            "app/src/scenes/ilya-room.ts"
+          ],
+          "review": [
+            "真实视差",
+            "球体在中心构图区"
+          ]
+        },
+        {
+          "id": "align",
+          "start": 6.5,
+          "end": 8,
+          "purpose": "为下幕圆环交接",
+          "visual": "轨道对齐为正视圆环",
+          "camera": {
+            "primary": "dolly-out",
+            "secondary": [],
+            "space": "3d",
+            "projection": "perspective",
+            "path": "拉远并停在正视位置",
+            "target": "圆环中心",
+            "fov": "50° 垂直 FOV",
+            "roll": "0°",
+            "focus": "全清晰",
+            "easing": "outCubic",
+            "constraints": [
+              "主体不意外离开构图；无非预期裁切"
+            ]
+          },
+          "motion": "轨道逐步归位至同一圆形投影。",
+          "typography": {
+            "role": "none",
+            "intent": "无文字，集中注意力于形态。"
+          },
+          "events": [
+            {
+              "at": 6.5,
+              "trigger": "semantic",
+              "action": "轨道开始归位",
+              "duration": 1.5
+            }
+          ],
+          "source_refs": [
+            "app/src/scenes/ilya-room.ts",
+            "app/src/engine/util.ts"
+          ],
+          "review": [
+            "终帧圆环与下一幕同中心同尺寸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolve",
+      "start": 8,
+      "end": 12,
+      "visual": "圆环化为平面印章，标题从内侧显现。",
+      "motion": "圆环收敛，标题停稳，保留阅读时间。",
+      "camera": "固定平面画框，只有圆环与文字运动",
+      "technique": "Canvas2D mask + typography",
+      "entry": "同构图圆环",
+      "exit": "干净标题与母题",
+      "transition_in": {
+        "type": "match-cut",
+        "duration": 0,
+        "anchor": "相同圆环轮廓、屏幕位置和运动方向",
+        "handoff": {
+          "outgoing": "轨道组成的正视圆环",
+          "incoming": "同尺寸的平面印章圆环",
+          "invariants": [
+            "轮廓",
+            "中心位置",
+            "方向"
+          ],
+          "intent": "空间收束为海报"
+        }
+      },
+      "review_times": [
+        8,
+        10,
+        11.983333333
+      ],
+      "motif_state": "圆形轨道收敛为平面印章。",
+      "shots": [
+        {
+          "id": "poster",
+          "start": 8,
+          "end": 12,
+          "purpose": "收束并阅读标题",
+          "visual": "圆环作为平面印章，文字显现",
+          "camera": {
+            "primary": "static",
+            "secondary": [],
+            "space": "2d",
+            "projection": "2d",
+            "path": "画框固定",
+            "target": "圆环及标题",
+            "fov": "无（平面构图）",
+            "roll": "0°",
+            "focus": "全清晰",
+            "easing": "outExpo",
+            "constraints": [
+              "主体不意外离开构图；无非预期裁切"
+            ]
+          },
+          "motion": "印章内部揭示文字，然后停稳。",
+          "typography": {
+            "role": "screen",
+            "intent": "清晰阅读最终标题；保留安全边距。",
+            "text": "信号的旅程"
+          },
+          "events": [
+            {
+              "at": 8.2,
+              "trigger": "semantic",
+              "action": "标题显现",
+              "duration": 0.6
+            }
+          ],
+          "source_refs": [
+            "app/src/engine/type.ts",
+            "app/src/engine/gl.ts"
+          ],
+          "review": [
+            "标题完整清晰",
+            "最后至少 2 秒保持稳定"
+          ]
+        }
+      ]
+    }
+  ],
+  "motif_plan": {
+    "mode": "shared",
+    "motif": "暖色光点及圆形轮廓",
+    "invariants": [
+      "暖色信号",
+      "圆形中心锚点"
+    ],
+    "reason": "用同一圆形信号连接纸面、空间与印章。"
+  },
+  "energy_curve": [
+    {
+      "start": 0,
+      "end": 3,
+      "level": 25,
+      "purpose": "建立信号"
+    },
+    {
+      "start": 3,
+      "end": 6.5,
+      "level": 65,
+      "purpose": "空间展开"
+    },
+    {
+      "start": 6.5,
+      "end": 8,
+      "level": 85,
+      "purpose": "轨道归位"
+    },
+    {
+      "start": 8,
+      "end": 12,
+      "level": 20,
+      "purpose": "定格阅读"
+    }
+  ]
+}
