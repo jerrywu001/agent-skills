@@ -6,6 +6,11 @@
 # Per-user Skill data; public templates live outside these directories.
 skills/*/data/
 skills/personal-writing/references/author-preferences.md
+skills/x-ai-chuangzuo/references/account-profile.md
+skills/x-ai-chuangzuo/references/author-preferences.md
+skills/x-ai-chuangzuo/drafts/
+skills/x-ai-chuangzuo/screenshots/
+skills/x-ai-chuangzuo/exports/
 
 # Generated scene approvals, media exports and source receipts.
 **/review.json

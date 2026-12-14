@@ -1,0 +1,27 @@
+# Private account context, analytics, author preferences and unfinished writing.
+/data/
+/.local/
+/.work/
+/.agent-work/
+/work/
+/drafts/
+/screenshots/
+/exports/
+/references/account-profile.md
+/references/author-preferences.md
+
+# Secrets and local runtime artifacts, including standalone installations.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+.DS_Store

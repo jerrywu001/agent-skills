@@ -120,7 +120,7 @@ xmd.verifyCut();
 
 ## review_server.py：局域网预览、手机确认与通知
 
-聊天生成新文章时，编译后先提供手机预览；用户指定写好的成稿则不强制走此步骤。完整启动、等待、退出码和安全边界见 [手机预览](mobile-review.md)。
+本次聊天由助手生成的新文章，编译后先提供手机预览；即使新稿已保存为 Markdown、用户后来点名上传，也不能自动跳过。只有用户提供的现成稿可默认直同步；聊天新稿须有用户明确的本篇免审指令才可免审，不伪造确认或手机回执。完整来源判定见主文，手机路线的启动、等待、退出码和安全边界见 [手机预览](mobile-review.md)。
 
 ```bash
 python3 <skill-dir>/scripts/review_server.py serve --manifest /absolute/run/manifest.json --host <本机局域网IPv4>

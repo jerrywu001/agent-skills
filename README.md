@@ -8,7 +8,8 @@
 
 | Skill | 用来做什么 | 文档 |
 | --- | --- | --- |
-| `x-article-draft` | 将本地 Markdown / 在线成稿排入 X Articles 草稿；也支持根据当前聊天写本地稿，手机确认后再同步，以及本机结尾引导设置 | [使用说明](skills/x-article-draft/README.md) · [执行规范](skills/x-article-draft/SKILL.md) |
+| `x-ai-chuangzuo` | 中文 X 短帖、长文、发布配文、账号选题与二次分发；基于真实材料写作，不代发 | [使用说明](skills/x-ai-chuangzuo/README.md) · [执行规范](skills/x-ai-chuangzuo/SKILL.md) |
+| `x-article-draft` | 将用户提供的现成稿排入 X Articles 草稿；聊天新稿即使已落盘仍先手机确认，除非用户明确本篇免审；支持本机结尾引导设置 | [使用说明](skills/x-article-draft/README.md) · [执行规范](skills/x-article-draft/SKILL.md) |
 | `zhihu-article-publisher` | 将 Markdown / 在线文章搬入知乎回答或图文文章草稿，补图、整理标题、开启目录并核对保存结果 | [使用说明](skills/zhihu-article-publisher/README.md) · [执行规范](skills/zhihu-article-publisher/SKILL.md) |
 | `pdoom-vibe-video` | 源码优先的代码视频工作流：镜头规划、pdoom-video 原生引擎复用、预览与导出；不附上游引擎 | [使用说明](skills/pdoom-vibe-video/README.md) · [执行规范](skills/pdoom-vibe-video/SKILL.md) |
 | `xiaohongshu-minitool` | 研究、开发、适配和检查小红书小工具；每次核对当前官方规范与开发口令，不代替官方审计器 | [使用说明](skills/xiaohongshu-minitool/README.md) · [执行规范](skills/xiaohongshu-minitool/SKILL.md) |
@@ -19,9 +20,10 @@
 
 ### 使用 Skills CLI
 
-安装其中一个：
+只复制所需 Skill 对应的一条命令执行，不要整段运行：
 
 ```bash
+npx skills add jerrywu001/agent-skills --skill x-ai-chuangzuo
 npx skills add jerrywu001/agent-skills --skill x-article-draft
 npx skills add jerrywu001/agent-skills --skill zhihu-article-publisher
 npx skills add jerrywu001/agent-skills --skill pdoom-vibe-video
@@ -46,6 +48,7 @@ Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每�
 
 | Skill | 主要运行条件 |
 | --- | --- |
+| `x-ai-chuangzuo` | 能读取用户授权材料的 Agent；需要观察账号时再使用已配置、获授权的浏览器工具；无额外脚本依赖 |
 | `x-article-draft` | 现有、已登录 Chrome 和后台浏览器工具；X Articles 创作资格；辅助脚本建议 Python 3.10+，依赖见包内 `requirements.txt` |
 | `zhihu-article-publisher` | 现有、已登录 Chrome、后台浏览器工具及对应编辑权限；无额外 Python 依赖 |
 | `pdoom-vibe-video` | Python 3.9+、Git；抽帧拼图辅助脚本可选 Pillow；实际视频需另行取得 pdoom-video 源码及其要求的 Bun、Chrome、FFmpeg 等环境 |
@@ -72,6 +75,13 @@ python3 -m venv .venv
 
 以下是给 Agent 的提示词，不是必须照搬的客户端斜杠命令。让当前客户端加载相应 Skill 后使用。
 
+### X 创作文案与选题
+
+```text
+使用 x-ai-chuangzuo，基于这篇文章写一段中文 X 发布配文。
+突出读者能带走的具体做法，不编造实测、收益或用户反馈，只给文案，不操作账号。
+```
+
 ### 已有文章 → X 草稿
 
 ```text
@@ -86,6 +96,8 @@ python3 -m venv .venv
 先保存本地 Markdown 和配图，给我手机审稿二维码。
 等我确认这一版后，再后台排入 X 草稿，保存并刷新核对；不要发布。
 ```
+
+本次聊天由助手生成的新稿，即使已经保存成 Markdown、后来被点名上传，仍先手机审稿；只确认标题或封面不代表确认全文。仅用户明确本篇免审才可跳过，不伪造确认或扩展为发布授权。
 
 手机审稿要求手机和电脑在同一可信、允许设备互通的局域网，电脑保持运行。链接带访问口令且有时效；它不是公网分享链接，HTTP 也不保证加密。手机确认不代表发布授权，已经结束的 Agent 会话也不会被网页自动唤醒。
 
