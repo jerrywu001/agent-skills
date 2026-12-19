@@ -1,8 +1,8 @@
 # Agent Skills
 
-我自己使用和维护的 AI Agent Skills，包含文章写作、X / 知乎草稿、小红书小工具开发和代码视频创作。每个目录都是可独立安装的完整 Skill。
+我自己使用和维护的 AI Agent Skills，包含文章写作、X / 知乎 / 公众号草稿、小红书小工具开发和代码视频创作。每个目录都是可独立安装的完整 Skill。
 
-这不是自动发布机器人。**X 和知乎工作流默认只保存草稿，不点击发布；不会替你登录、读取 Cookie/Token，或通过私有发布接口绕过网页。** 其他 Skill 的开发、生成或安装授权也不等于发布、付费调用或修改账号的授权。
+这不是自动发布机器人。**X、知乎和公众号文章工作流默认只保存草稿，不点击发布；不会替你登录、读取 Cookie/Token，或通过私有发布接口绕过网页。** 其他 Skill 的开发、生成或安装授权也不等于发布、付费调用或修改账号的授权。
 
 ## 当前 Skills
 
@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | `x-ai-chuangzuo` | 中文 X 短帖、长文、发布配文、账号选题与二次分发；基于真实材料写作，不代发 | [使用说明](skills/x-ai-chuangzuo/README.md) · [执行规范](skills/x-ai-chuangzuo/SKILL.md) |
 | `x-article-draft` | 将用户提供的现成稿排入 X Articles 草稿；聊天新稿即使已落盘仍先手机确认，除非用户明确本篇免审；支持本机结尾引导设置 | [使用说明](skills/x-article-draft/README.md) · [执行规范](skills/x-article-draft/SKILL.md) |
+| `wechat-article-draft`（本地新增，待发布） | 微信公众号 Markdown 转换、一键排版、新标签交接、图/视频按位置补传与原生工具栏修复；仅存草稿，视频仅存素材不发表 | [使用说明](skills/wechat-article-draft/README.md) · [执行规范](skills/wechat-article-draft/SKILL.md) |
 | `zhihu-article-publisher` | 将 Markdown / 在线文章搬入知乎回答或图文文章草稿，补图、整理标题、开启目录并核对保存结果 | [使用说明](skills/zhihu-article-publisher/README.md) · [执行规范](skills/zhihu-article-publisher/SKILL.md) |
 | `pdoom-vibe-video` | 源码优先的代码视频工作流：镜头规划、pdoom-video 原生引擎复用、预览与导出；不附上游引擎 | [使用说明](skills/pdoom-vibe-video/README.md) · [执行规范](skills/pdoom-vibe-video/SKILL.md) |
 | `xiaohongshu-minitool` | 研究、开发、适配和检查小红书小工具；每次核对当前官方规范与开发口令，不代替官方审计器 | [使用说明](skills/xiaohongshu-minitool/README.md) · [执行规范](skills/xiaohongshu-minitool/SKILL.md) |
@@ -32,6 +33,8 @@ npx skills add jerrywu001/agent-skills --skill personal-writing
 npx skills add jerrywu001/agent-skills --skill memphis-mini-world
 ```
 
+`wechat-article-draft` 目前只加入本机与本地工作树，尚未提交/推送；上面的远端安装命令不包含它。可先按当前客户端的加载方式使用本地 `skills/wechat-article-draft/` 完整目录，不能把未发布的同名 GitHub 命令当成已经可用。
+
 CLI 会根据交互选择或当前环境识别目标 Agent，默认项目级安装，显式加 `-g` 才是用户级全局安装。当前已核对的 Skills CLI 需要 Node.js 22.20+ / npm；版本要求以 CLI 自身说明为准。它安装 Skill 文件，**不会自动替你配置浏览器工具、安装 Python 依赖或视频引擎**。执行任何安装前，请先审阅代码和依赖。
 
 ### 手动安装
@@ -50,6 +53,7 @@ Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每�
 | --- | --- |
 | `x-ai-chuangzuo` | 能读取用户授权材料的 Agent；需要观察账号时再使用已配置、获授权的浏览器工具；无额外脚本依赖 |
 | `x-article-draft` | 现有、已登录 Chrome 和后台浏览器工具；X Articles 创作资格；辅助脚本建议 Python 3.10+，依赖见包内 `requirements.txt` |
+| `wechat-article-draft` | 现有、已登录 Chrome 和获准的后台交互/文件上传工具（优先 pi-chrome）；公众号图文/素材权限及合法素材，无额外脚本依赖 |
 | `zhihu-article-publisher` | 现有、已登录 Chrome、后台浏览器工具及对应编辑权限；无额外 Python 依赖 |
 | `pdoom-vibe-video` | Python 3.9+、Git；抽帧拼图辅助脚本可选 Pillow；实际视频需另行取得 pdoom-video 源码及其要求的 Bun、Chrome、FFmpeg 等环境 |
 | `xiaohongshu-minitool` | 辅助脚本 Python 3.9+ 标准库，公开文档抓取另需 curl；真实开发/上传还需本次官方口令和相关平台权限 |
@@ -100,6 +104,17 @@ python3 -m venv .venv
 本次聊天由助手生成的新稿，即使已经保存成 Markdown、后来被点名上传，仍先手机审稿；只确认标题或封面不代表确认全文。仅用户明确本篇免审才可跳过，不伪造确认或扩展为发布授权。
 
 手机审稿要求手机和电脑在同一可信、允许设备互通的局域网，电脑保持运行。链接带访问口令且有时效；它不是公网分享链接，HTTP 也不保证加密。手机确认不代表发布授权，已经结束的 Agent 会话也不会被网页自动唤醒。
+
+### 文章 → 公众号草稿（本地新增，待发布）
+
+```text
+使用 wechat-article-draft，把我指定的 article.md 和 assets/ 排入微信公众号草稿。
+先核对账号和稿件；Markdown 转换后保存检查点，再一键排版并核对新标签。
+按原位置补图片；视频在独立页仅保存素材，等审核已通过后回稿选择插入。
+用原生工具栏局部修复，保存后读回；不发表、不群发、不擅自声明原创或绑定视频号。
+```
+
+公众号 Skill 采用 Pipeline＋Reviewer，细节按需读取工具栏、媒体和交接参考。小样实测包括图片、三秒无声视频及保存读回，不代表手机播放、所有账号或媒体编码已验证。
 
 ### 文章 → 知乎草稿
 
@@ -166,10 +181,10 @@ node --test skills/memphis-mini-world/tests/*.test.mjs
 
 这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom GPU 渲染、真实小红书 SDK / 官方审核、实际 Chrome 全片导出或用户审批通过；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
 
-两站的编辑器与工具接口会变化，操作时仍须观察当前页面、核对目标与权限，不能把文档中的历史控件、DOM、页号或 `[selected]` 标记当作稳定 API 或系统前台状态的证明。验收失败就报告，不以“工具调用成功”冒充已保存。
+各平台的编辑器与工具接口会变化，操作时仍须观察当前页面、核对目标与权限，不能把文档中的历史控件、DOM、页号或 `[selected]` 标记当作稳定 API 或系统前台状态的证明。验收失败就报告，不以“工具调用成功”冒充已保存。
 
 新增 Skill 时放在 `skills/<name>/`，提供 `SKILL.md`，只提交必要源码与文档；额外运行数据应在对应目录补充忽略规则。
 
 ## 许可
 
-[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎、小红书、pdoom-video 及浏览器工具维护方没有官方关联，不承诺绕过平台限制。各 Skill 自带许可文件，方便独立安装时保留授权；官方资料、外部引擎和第三方素材不因本仓库的 MIT 许可而获得重新授权。
+[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎、微信公众平台、小红书、pdoom-video 及浏览器工具维护方没有官方关联，不承诺绕过平台限制。各 Skill 自带许可文件，方便独立安装时保留授权；官方资料、外部引擎和第三方素材不因本仓库的 MIT 许可而获得重新授权。
