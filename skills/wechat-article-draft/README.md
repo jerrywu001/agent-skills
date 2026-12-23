@@ -35,7 +35,13 @@
 
 把**整个目录**放入当前客户端支持的 Skills 目录，再按客户端方式重载/扫描；只复制 `SKILL.md` 不够。安装本 Skill 不会代装浏览器扩展、建立登录、申请权限或配置 MCP。
 
-当前新增版先保存在本机与本地分发项目，未提交/推送；不要假定 GitHub 的同名安装命令此刻已经可用。
+本 Skill 已合入仓库主分支，可通过 Skills CLI 安装：
+
+```bash
+npx skills add jerrywu001/agent-skills --skill wechat-article-draft
+```
+
+安装器默认作用域和重新加载方式以当前客户端为准；安装不代表获得公众号权限，也不代表授权发表。
 
 ## 文件
 

@@ -1,6 +1,6 @@
 # Agent Skills
 
-我自己使用和维护的 AI Agent Skills，包含文章写作、X / 知乎 / 公众号草稿、小红书小工具开发和代码视频创作。每个目录都是可独立安装的完整 Skill。
+我自己使用和维护的 AI Agent Skills，包含文章写作、X / 知乎 / 公众号草稿、小红书小工具与 B站 Toy 开发、代码视频和 3D 剖面科普创作。每个目录都是可独立安装的完整 Skill。
 
 这不是自动发布机器人。**X、知乎和公众号文章工作流默认只保存草稿，不点击发布；不会替你登录、读取 Cookie/Token，或通过私有发布接口绕过网页。** 其他 Skill 的开发、生成或安装授权也不等于发布、付费调用或修改账号的授权。
 
@@ -10,12 +10,14 @@
 | --- | --- | --- |
 | `x-ai-chuangzuo` | 中文 X 短帖、长文、发布配文、账号选题与二次分发；基于真实材料写作，不代发 | [使用说明](skills/x-ai-chuangzuo/README.md) · [执行规范](skills/x-ai-chuangzuo/SKILL.md) |
 | `x-article-draft` | 将用户提供的现成稿排入 X Articles 草稿；聊天新稿即使已落盘仍先手机确认，除非用户明确本篇免审；支持本机结尾引导设置 | [使用说明](skills/x-article-draft/README.md) · [执行规范](skills/x-article-draft/SKILL.md) |
-| `wechat-article-draft`（本地新增，待发布） | 微信公众号 Markdown 转换、一键排版、新标签交接、图/视频按位置补传与原生工具栏修复；仅存草稿，视频仅存素材不发表 | [使用说明](skills/wechat-article-draft/README.md) · [执行规范](skills/wechat-article-draft/SKILL.md) |
+| `wechat-article-draft` | 微信公众号 Markdown 转换、一键排版、新标签交接、图/视频按位置补传与原生工具栏修复；仅存草稿，视频仅存素材不发表 | [使用说明](skills/wechat-article-draft/README.md) · [执行规范](skills/wechat-article-draft/SKILL.md) |
 | `zhihu-article-publisher` | 将 Markdown / 在线文章搬入知乎回答或图文文章草稿，补图、整理标题、开启目录并核对保存结果 | [使用说明](skills/zhihu-article-publisher/README.md) · [执行规范](skills/zhihu-article-publisher/SKILL.md) |
 | `pdoom-vibe-video` | 源码优先的代码视频工作流：镜头规划、pdoom-video 原生引擎复用、预览与导出；不附上游引擎 | [使用说明](skills/pdoom-vibe-video/README.md) · [执行规范](skills/pdoom-vibe-video/SKILL.md) |
 | `xiaohongshu-minitool` | 研究、开发、适配和检查小红书小工具；每次核对当前官方规范与开发口令，不代替官方审计器 | [使用说明](skills/xiaohongshu-minitool/README.md) · [执行规范](skills/xiaohongshu-minitool/SKILL.md) |
+| `bilibili-toy` | B站 Toy SDK、安全区/半屏、静态包预检与预览—确认—提审；附带有来源与许可的官方辅助脚本 | [使用说明](skills/bilibili-toy/README.md) · [执行规范](skills/bilibili-toy/SKILL.md) |
 | `personal-writing` | 确定文章主线、事实材料与作者表达，按需配合独立的 humanizer 精修；不附私人偏好 | [使用说明](skills/personal-writing/README.md) · [执行规范](skills/personal-writing/SKILL.md) |
 | `memphis-mini-world` | 用 Canvas 制作固定孟菲斯微缩世界动画，先交付四张样帧，当前版本获确认后再渲染全片 | [使用说明](skills/memphis-mini-world/README.md) · [执行规范](skills/memphis-mini-world/SKILL.md) |
+| `cutaway-3d` | 五段式3D剖面科普、旁白时间轴与Three.js连续动画；先预览确认，再导出MP4 | [使用说明](skills/cutaway-3d/README.md) · [执行规范](skills/cutaway-3d/SKILL.md) |
 
 ## 安装
 
@@ -26,14 +28,17 @@
 ```bash
 npx skills add jerrywu001/agent-skills --skill x-ai-chuangzuo
 npx skills add jerrywu001/agent-skills --skill x-article-draft
+npx skills add jerrywu001/agent-skills --skill wechat-article-draft
 npx skills add jerrywu001/agent-skills --skill zhihu-article-publisher
 npx skills add jerrywu001/agent-skills --skill pdoom-vibe-video
 npx skills add jerrywu001/agent-skills --skill xiaohongshu-minitool
+npx skills add jerrywu001/agent-skills --skill bilibili-toy
 npx skills add jerrywu001/agent-skills --skill personal-writing
 npx skills add jerrywu001/agent-skills --skill memphis-mini-world
+npx skills add jerrywu001/agent-skills --skill cutaway-3d
 ```
 
-`wechat-article-draft` 目前只加入本机与本地工作树，尚未提交/推送；上面的远端安装命令不包含它。可先按当前客户端的加载方式使用本地 `skills/wechat-article-draft/` 完整目录，不能把未发布的同名 GitHub 命令当成已经可用。
+`wechat-article-draft` 已合入主分支，可按上面的同名命令安装；安装 Skill 不等于获得公众号权限或发布授权。
 
 CLI 会根据交互选择或当前环境识别目标 Agent，默认项目级安装，显式加 `-g` 才是用户级全局安装。当前已核对的 Skills CLI 需要 Node.js 22.20+ / npm；版本要求以 CLI 自身说明为准。它安装 Skill 文件，**不会自动替你配置浏览器工具、安装 Python 依赖或视频引擎**。执行任何安装前，请先审阅代码和依赖。
 
@@ -57,8 +62,10 @@ Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每�
 | `zhihu-article-publisher` | 现有、已登录 Chrome、后台浏览器工具及对应编辑权限；无额外 Python 依赖 |
 | `pdoom-vibe-video` | Python 3.9+、Git；抽帧拼图辅助脚本可选 Pillow；实际视频需另行取得 pdoom-video 源码及其要求的 Bun、Chrome、FFmpeg 等环境 |
 | `xiaohongshu-minitool` | 辅助脚本 Python 3.9+ 标准库，公开文档抓取另需 curl；真实开发/上传还需本次官方口令和相关平台权限 |
+| `bilibili-toy` | 静态预检只需 Python 标准库；发布页用现有登录Chrome；Toy CLI安装/OAuth及上传提交均需另获授权 |
 | `personal-writing` | 无额外脚本或服务依赖；humanizer 为可选独立搭档，不随包附送 |
 | `memphis-mini-world` | 现有可见 Chrome / Canvas 2D、Python 3.9+ / Pillow；可选导出脚手架 Node.js 22，像素数值比较另需 NumPy；成片需 FFmpeg / ffprobe |
+| `cutaway-3d` | 时间轴检查只需 Python 标准库；实际制作按需准备 Node/npm、Three.js/Vite、浏览器/WebGL、FFmpeg，音频对齐可选 faster-whisper |
 
 涉及网页自动化时，可用 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) 等已经配置、获准的工具。草稿工作流要求精确定位后台目标，不另开独立 profile、不用无头浏览器、不自动切前台补救；Memphis 同样复用现有可见 Chrome。其他运行细节以对应 Skill 与实际引擎为准。本库不附作者本机的浏览器包装器，也不会因安装 Skill 就修改 MCP、浏览器或系统配置。
 
@@ -105,7 +112,7 @@ python3 -m venv .venv
 
 手机审稿要求手机和电脑在同一可信、允许设备互通的局域网，电脑保持运行。链接带访问口令且有时效；它不是公网分享链接，HTTP 也不保证加密。手机确认不代表发布授权，已经结束的 Agent 会话也不会被网页自动唤醒。
 
-### 文章 → 公众号草稿（本地新增，待发布）
+### 文章 → 公众号草稿
 
 ```text
 使用 wechat-article-draft，把我指定的 article.md 和 assets/ 排入微信公众号草稿。
@@ -137,6 +144,16 @@ python3 -m venv .venv
 ```
 
 ```text
+使用 bilibili-toy，检查这个项目的SDK、安全区、半屏与静态资源路径。
+只做本地适配和预检；授权上传后先给预览，等我明确确认才提交审核。
+```
+
+```text
+使用 cutaway-3d，做一期空调制冷机制的3D剖面预览。
+先核实结构、旁白与时间轴，展示可编辑预览；等我确认当前版本后再导出MP4。
+```
+
+```text
 使用 personal-writing，根据我提供的材料起草文章，保留事实与使用条件。
 缺少必要的本人经历时先问，不编造；有 humanizer 时再精修。
 ```
@@ -155,6 +172,7 @@ python3 -m venv .venv
 - 小红书官方文档全文、官方归档、账号开发口令和管理凭证：不随通用包分发；本包保留带日期的能力归纳、官方链接及取文档脚本。
 - `manifest.json`、`body.html`、`review-session.json`、确认收据、同步状态及 `review-qr.png`：可能含完整正文、本机路径、访问口令或授权记录，不随源码发布。
 - `.local/`、`.agent-work/`、`.work/`：本机稿件、导入副本、截图、预览产物等工作文件，请放在这些忽略目录或仓库外。
+- Toy CLI 会话、访问密码、API Key、实名材料、真实上传包及带权限的预览/审核回执：不属于通用Skill源码，不随包发布。
 - `.env`、密钥文件、虚拟环境、依赖目录、缓存、日志和 PID 文件。
 
 不要用 `git add -f` 提交这些运行文件。`.gitignore` 不是加密或权限控制，也不会自动移除已经提交过的秘密；如果误提交凭据，应立即撤销/轮换并处理仓库历史，而不只是补一条忽略规则。公开示例和测试素材只能使用专门构造的虚构内容。
@@ -170,16 +188,18 @@ node --test skills/x-article-draft/tests/*.test.cjs
 
 Node 测试使用内置测试框架，需要 Node.js 18+；浏览器工具本身可能有更高的版本要求，以其官方说明为准。X 测试覆盖本地编译、设置存储、确认/回执、访问边界、前端交互及受限选区辅助，**不等于真实 X / 知乎页面联调或发布测试**。
 
-新增三个脚本型 Skill 的离线测试：
+其他脚本型 Skill 的离线测试：
 
 ```bash
 python3 -m unittest discover -s skills/pdoom-vibe-video/tests -p 'test_*.py' -v
 python3 -m unittest discover -s skills/xiaohongshu-minitool/tests -p 'test_*.py' -v
 python3 -m unittest discover -s skills/memphis-mini-world/tests -p 'test_*.py' -v
 node --test skills/memphis-mini-world/tests/*.test.mjs
+python3 -m unittest discover -s skills/bilibili-toy/tests -p 'test_*.py' -v
+python3 -m unittest discover -s skills/cutaway-3d/tests -p 'test_*.py' -v
 ```
 
-这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom GPU 渲染、真实小红书 SDK / 官方审核、实际 Chrome 全片导出或用户审批通过；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
+这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom/剖面视频GPU渲染、真实小红书或Toy SDK/平台审核、实际Chrome全片导出或用户审批通过。Toy检查器只覆盖部分静态规则，cutaway检查器只覆盖时间轴结构；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
 
 各平台的编辑器与工具接口会变化，操作时仍须观察当前页面、核对目标与权限，不能把文档中的历史控件、DOM、页号或 `[selected]` 标记当作稳定 API 或系统前台状态的证明。验收失败就报告，不以“工具调用成功”冒充已保存。
 
@@ -187,4 +207,4 @@ node --test skills/memphis-mini-world/tests/*.test.mjs
 
 ## 许可
 
-[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎、微信公众平台、小红书、pdoom-video 及浏览器工具维护方没有官方关联，不承诺绕过平台限制。各 Skill 自带许可文件，方便独立安装时保留授权；官方资料、外部引擎和第三方素材不因本仓库的 MIT 许可而获得重新授权。
+[MIT](LICENSE)。第三方工具、依赖、平台与用户自己的文章素材仍受各自许可和服务条款约束。本项目与 X、知乎、微信公众平台、小红书、B站、pdoom-video及浏览器工具维护方没有官方关联，不承诺绕过平台限制。`bilibili-toy`保留了官方[bilibili/toy](https://github.com/bilibili/toy)的MIT脚本/参考及版权，见其[来源](skills/bilibili-toy/references/sources.md)和[许可证](skills/bilibili-toy/LICENSE)；不包含平台SDK或服务的再授权。各Skill自带许可文件，方便独立安装时保留授权；外部引擎和第三方素材不因本仓库的MIT许可获得重新授权。
