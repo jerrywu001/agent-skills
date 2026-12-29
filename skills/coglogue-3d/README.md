@@ -75,7 +75,9 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 - `references/story.md`：五段镜头和参考图约束。
 - `references/production.md`：场景、音频、绝对时间采样和导出约定。
 - `references/series.md`：系列品牌、双语音轨、横竖版、封面和片库接入。
-- `scripts/check_timeline.py`、`scripts/check_series.py`：只读时间轴及双语分句检查。
+- `scripts/check_timeline.py`、`scripts/check_series.py`：只读时间轴、已组装干声和双语分句检查。
+- [`references/pickups.md`](references/pickups.md)、`scripts/takes.py`：中文多音字、短意群缓存、坏音提示和局部补录，干声无变速；组装使用本地 Ming 环境的 NumPy、SoundFile。
+- `scripts/check_masters.py`：按双剪计划核对四份落盘 MP4 的编码、时长、帧数和音轨结构，仍需实际解码与审片。
 - `scripts/check_release.py`：检查生产构建是否误含本地审片台。
 - `scripts/ming.py`、`references/ming.md`：换机预检、安装与分段干声。
 - `assets/three/`：可选 TypeScript 模块；使用时保持工程自身渲染和封装流程。

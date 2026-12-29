@@ -57,6 +57,16 @@ def validate(slug, fmt=None):
             require(manifest['format'] == fmt and manifest['tts'] == 'ming', 'wrong recording manifest')
             for field in ('lengthSeconds','scenes','scripts','events'):
                 require(manifest[field] == data[field], 'stale recording manifest: ' + field)
+        if manifest.get('assembly'):
+            assembly=manifest['assembly']
+            for key,item in assembly.get('takes',assembly).items():
+                require(re.fullmatch(r'(zh|en)-part-0[1-5]',key), 'invalid assembled take name')
+                wave=work.parent/(key+'.wav')
+                receipt=read_json(wave.with_suffix('.ming.json'))
+                lang=key[:2];lines=data['scripts'][lang][int(key[-1])-1]
+                require(receipt['text']==('' if lang=='zh' else ' ').join(lines), 'changed assembled script: '+key)
+                require(receipt['lang']==lang and receipt['voice']=='lingguang','wrong voice: '+key)
+                require(item['sha256']==receipt['sha256']==hashlib.sha256(wave.read_bytes()).hexdigest(),'changed assembled audio: '+key)
         cues, ends = data['cues'], data['ends']
     else:
         data = manifest = read_json(work)
