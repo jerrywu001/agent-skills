@@ -2,7 +2,7 @@
 
 原 `cutaway-3d` 已合并为 `coglogue-3d`，独立短片和「剖面志」系列共用一个入口。升级时使用新名称，避免同时启用新旧两份。
 
-制作3D剖面科普短片的工作流：研究机制、五段分镜、旁白时间轴、Three.js连续空间动画、交互预览，再在用户确认后导出MP4。不是播放五张参考图的幻灯片，也不附现成模型、配音、渲染引擎或成片。
+制作3D剖面科普短片的工作流：研究机制、五段分镜、旁白时间轴、Three.js连续空间动画、交互预览，再在用户确认后导出MP4。不是播放五张参考图的幻灯片，附可复用的 Three.js 材质、灯光、镜头、标注和剪辑时钟模块，不附现成模型、配音、网站或成片。
 
 ## 安装与使用
 
@@ -17,9 +17,23 @@ npx skills add jerrywu001/agent-skills --skill coglogue-3d
 先核对科学结构和素材，沿用我提供的旁白；等我确认当前预览后再渲染成片。
 ```
 
-默认约 60 秒、60 fps，中英文各有 1920×1080 横版和 1080×1920 竖版，分别构图。已有音频时长和明确要求优先，也可以只做一种语言或画幅。
+新作默认竖版 1080×1920 约 75 秒，横版 1920×1080 约 150 秒，均为 60 fps。共用三维模型和机构，独立编排两套镜头、中英文解说和四条混音。时长不硬卡，旧版 60 秒影片不自动改动。已有音频时长和明确要求优先，也可以只做一种语言或画幅。
 
-独立制作不依赖 Coglogue 站点，也不会默认加入系列品牌。系列模式在用户已有的片库中工作，补齐双语原速配音、SRT、四款封面、发布文案和站点入口。片库源码、YoVoice、模型及媒体不随本包分发。
+## 新电脑配音
+
+安装完整技能后，可直接说：“用 coglogue-3d 检查本机 Ming 灵光配音环境，缺什么先告诉我。” 默认安装在 `~/Ming-3.0-tts`，可通过 `MING_TTS_HOME` 修改。播放、改画面和导出已有混音的作品不需要下载模型。
+
+```sh
+# 在本技能目录执行，或替换成脚本的完整路径
+python3 scripts/ming.py check
+# 仅在同意下载约 3 GB 权重和独立 Python 依赖后执行
+python3 scripts/ming.py install --yes
+python3 scripts/ming.py sample --out "$HOME/Ming-audition"
+```
+
+详见[安装、国内备选下载及迁移](references/ming.md)。检查与发声在本机离线执行。安装器使用 Git 和 uv，获取指定版本的官方源码与模型，处理 CPU 兼容性，校验权重。中英文均使用内置 `lingguang`。
+
+独立制作不依赖 Coglogue 站点，也不会默认加入系列品牌。系列模式在用户已有的片库中工作，补齐双语原速配音、SRT、四款封面、发布文案和站点入口。片库源码、语音模型及媒体不随本包分发。
 
 ## 工作方式与前提
 
@@ -43,10 +57,11 @@ python3 scripts/check_timeline.py /absolute/path/to/src/timeline.json
 已有系列工程可从**片库项目根目录**运行以下命令（`SKILL_DIR` 指向安装目录，`focus` 替换为目标集）：
 
 ```bash
-python3 "$SKILL_DIR/scripts/check_series.py" focus
+python3 "$SKILL_DIR/scripts/check_series.py" "$slug" --format both  # 双剪版
+python3 "$SKILL_DIR/scripts/check_series.py" focus  # 原单时间轴示例
 ```
 
-检查器对照 `.render/<slug>/script.json`、`src/lib/<slug>-{cues,ends}.json` 与 `public/media/<slug>/{zh,en}.srt`，核对两种语言的五章边界、分句内容和起止时间；不会改写文件或自动听审。
+双剪版核对两个画幅的稿件、五章、镜头和动作轨、分句、SRT 以及混音文件版本；单画幅可传 `--format portrait` 或 `--format landscape`。不带参数则读取旧制作清单和字幕。不会修改文件或代替听审。详见[系列流程](references/series.md)和[渲染模块](references/render-kit.md)。
 
 离线回归：
 
@@ -61,5 +76,8 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 - `references/production.md`：场景、音频、绝对时间采样和导出约定。
 - `references/series.md`：系列品牌、双语音轨、横竖版、封面和片库接入。
 - `scripts/check_timeline.py`、`scripts/check_series.py`：只读时间轴及双语分句检查。
+- `scripts/check_release.py`：检查生产构建是否误含本地审片台。
+- `scripts/ming.py`、`references/ming.md`：换机预检、安装与分段干声。
+- `assets/three/`：可选 TypeScript 模块；使用时保持工程自身渲染和封装流程。
 
 本包不含个人账号设置、真实录音、参考图片或生产输出。流程参考来源见主文，未打包所引文章/视频全文。原创文档和脚本采用[MIT](LICENSE)；Three.js、媒体、字体、模型与用户素材仍遵循各自许可，不因本包许可获得再分发权。

@@ -17,7 +17,7 @@
 | `bilibili-toy` | B站 Toy SDK、安全区/半屏、静态包预检与预览—确认—提审；附带有来源与许可的官方辅助脚本 | [使用说明](skills/bilibili-toy/README.md) · [执行规范](skills/bilibili-toy/SKILL.md) |
 | `personal-writing` | 确定文章主线、事实材料与作者表达，按需配合独立的 humanizer 精修；不附私人偏好 | [使用说明](skills/personal-writing/README.md) · [执行规范](skills/personal-writing/SKILL.md) |
 | `memphis-mini-world` | 用 Canvas 制作固定孟菲斯微缩世界动画，先交付四张样帧，当前版本获确认后再渲染全片 | [使用说明](skills/memphis-mini-world/README.md) · [执行规范](skills/memphis-mini-world/SKILL.md) |
-| `coglogue-3d` | 独立 3D 剖面科普与 Coglogue · 剖面志系列制作，中英双语、横竖独立构图、字幕校验和交互预览；确认后导出 MP4 | [使用说明](skills/coglogue-3d/README.md) · [执行规范](skills/coglogue-3d/SKILL.md) |
+| `coglogue-3d` | 独立 3D 剖面科普与 Coglogue · 剖面志系列制作，中英双语、竖约 75 秒与横约 150 秒独立剪辑、字幕校验和交互预览；确认后导出 MP4 | [使用说明](skills/coglogue-3d/README.md) · [执行规范](skills/coglogue-3d/SKILL.md) |
 
 ## 安装
 
@@ -65,7 +65,7 @@ Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每�
 | `bilibili-toy` | 静态预检只需 Python 标准库；发布页用现有登录Chrome；Toy CLI安装/OAuth及上传提交均需另获授权 |
 | `personal-writing` | 无额外脚本或服务依赖；humanizer 为可选独立搭档，不随包附送 |
 | `memphis-mini-world` | 现有可见 Chrome / Canvas 2D、Python 3.9+ / Pillow；可选导出脚手架 Node.js 22，像素数值比较另需 NumPy；成片需 FFmpeg / ffprobe |
-| `coglogue-3d` | 时间轴和双语分句检查只需 Python 标准库；实际制作按需准备 Node/npm、Three.js、Chrome/WebGL、YoVoice 或现成音轨；系列模式需已有片库工程 |
+| `coglogue-3d` | 时间轴和双语分句检查只需 Python 标准库；实际制作按需准备 Node/npm、Three.js、Chrome/WebGL、现成音轨或本地 Ming 灵光（附换机预检与安装指引）；系列模式需已有片库工程 |
 
 涉及网页自动化时，可用 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) 等已经配置、获准的工具。草稿工作流要求精确定位后台目标，不另开独立 profile、不用无头浏览器、不自动切前台补救；Memphis 同样复用现有可见 Chrome。其他运行细节以对应 Skill 与实际引擎为准。本库不附作者本机的浏览器包装器，也不会因安装 Skill 就修改 MCP、浏览器或系统配置。
 

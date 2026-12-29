@@ -1,10 +1,12 @@
-"""Check a Coglogue episode's bilingual sentence timings from the project root."""
+"""Validate local bilingual cuts; no browser, downloads, TTS or media decoding."""
+import argparse
+import hashlib
 import json
+from pathlib import Path
 import re
 import sys
-from pathlib import Path
 
-from check_timeline import IDS, check, require
+from check_timeline import IDS, check, number, require
 
 
 def read_json(path):
@@ -16,19 +18,66 @@ def srt_time(seconds):
     return f'{minutes // 60:02}:{minutes % 60:02}:{ms // 1000:02},{ms % 1000:03}'
 
 
-def validate(slug):
+def tracks(data):
+    duration = data['lengthSeconds']
+    require(type(duration) is int and duration >= 5, 'expected whole seconds, minimum 5')
+    for field in ('motion', 'shots'):
+        keys = data[field]
+        require(len(keys) >= 2 and keys[0][0] == 0 and keys[-1][0] == duration, field + ': coverage')
+        previous = -1
+        for row in keys:
+            require(isinstance(row, list) and all(map(number, row)), field + ': non-numeric value')
+            require(row[0] > previous, field + ': key order')
+            require((len(row) == 2 and row[1] >= 0) if field == 'motion' else
+                    (len(row) in (7, 8) and row[4] > 0), field + ': invalid key')
+            previous = row[0]
+
+
+def validate(slug, fmt=None):
     require(re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug), 'expected an episode slug')
-    manifest = read_json(Path('.render') / slug / 'script.json')
-    duration = manifest['lengthSeconds']
-    starts = [s['start'] for s in manifest['scenes']] + [duration]
+    require(fmt in (None, 'landscape', 'portrait'), 'unknown format')
+    media = Path('public/media') / slug / (fmt or '')
+    work = Path('.render') / slug / (fmt or '') / 'script.json'
+    if fmt:
+        data = read_json(Path('src/lib/editions') / f'{slug}-{fmt}.json')
+        require(data['format'] == fmt, 'wrong cut in ' + fmt)
+        tracks(data)
+        plan = read_json(Path('episodes') / slug / f'{fmt}.json')
+        require(all(data.get(k) == v for k, v in plan.items()), 'stale cut: plan changed')
+        revision = hashlib.sha256(json.dumps(plan, sort_keys=True).encode())
+        for lang in ('zh', 'en'):
+            for ext in ('srt', 'mp3'):
+                payload = (media / f'{lang}.{ext}').read_bytes()
+                require(payload, f'{fmt}/{lang}: empty {ext}')
+                revision.update(payload)
+        require(data['revision'] == revision.hexdigest()[:16], 'stale or mismatched audio/subtitle revision')
+        # Raw takes and manifests are deliberately excluded from portable playback archives.
+        manifest = read_json(work) if work.exists() else {}
+        if manifest:
+            require(manifest['format'] == fmt and manifest['tts'] == 'ming', 'wrong recording manifest')
+            for field in ('lengthSeconds','scenes','scripts','events'):
+                require(manifest[field] == data[field], 'stale recording manifest: ' + field)
+        cues, ends = data['cues'], data['ends']
+    else:
+        data = manifest = read_json(work)
+        cues = read_json(Path('src/lib') / ('cues.json' if slug == 'watch' else f'{slug}-cues.json'))
+        ends = read_json(Path('src/lib') / f'{slug}-ends.json')
+    duration = data['lengthSeconds']
+    starts = [s['start'] for s in data['scenes']] + [duration]
     require(len(starts) == len(IDS) + 1, 'expected five chapters')
+    if fmt:
+        require(len({s['id'] for s in data['scenes']}) == len(IDS), 'duplicate chapter IDs')
     scenes = [dict(id=name, start=starts[i], end=starts[i + 1]) for i, name in enumerate(IDS)]
-    cues = read_json(Path('src/lib') / f'{slug}-cues.json')
-    ends = read_json(Path('src/lib') / f'{slug}-ends.json')
+    outro = data.get('events', {}).get('outro', duration)
+    require(number(outro) and starts[-2] < outro <= duration, 'invalid outro')
     for lang in ('zh', 'en'):
-        text = manifest['scripts'][lang]
+        voice = manifest.get('voices', {}).get(lang, ['unknown'])
+        if manifest.get('tts') == 'ming':
+            require(manifest.get('paragraphs') is True, 'Ming: use paragraph timing')
+            require(isinstance(voice, list) and voice and voice[0] == 'Lingguang', f'{lang}: check Lingguang')
+        text = data['scripts'][lang]
         require(len(text) == len(cues[lang]) == len(IDS), f'{lang}: chapter count mismatch')
-        srt = (Path('public/media') / slug / f'{lang}.srt').read_text(encoding='utf-8-sig')
+        srt = (media / f'{lang}.srt').read_text(encoding='utf-8-sig')
         blocks = re.split(r'\n\s*\n', srt.strip())
         require(len(blocks) == len(ends[lang]) == sum(map(len, text)), f'{lang}: sentence count mismatch')
         rows = []
@@ -42,13 +91,32 @@ def validate(slug):
                 require(blocks[i] == expected, f'{lang}: SRT mismatch at cue {i + 1}')
                 rows.append(dict(word=line, start=start, end=end))
         check(dict(duration=duration, scenes=scenes, words=rows))
-        print(f'{slug} {lang}: {len(rows)} sentence cues, five chapters and SRT OK')
+        require(rows[-1]['end'] <= outro, f'{lang}: final caption overlaps outro')
+        gap, at = max((round(b['start']-a['end'], 3), a['end']) for a,b in zip(rows, rows[1:]))
+        print(f'{slug}/{fmt or "legacy"} {duration}s {lang} ({voice[0]}): {len(rows)} cues, five chapters and SRT OK; '
+              f'largest caption gap {gap:.3f}s at {at:.3f}s')
+        if gap > 1:
+            print('  Review the pause against the action and audio; not necessarily silence.')
+    return data
+
+
+def validate_pair(slug):
+    wide, tall = (validate(slug, fmt) for fmt in ('landscape', 'portrait'))
+    require([s['id'] for s in wide['scenes']] == [s['id'] for s in tall['scenes']], 'chapter order differs')
+    for field in ('shots', 'scripts'):
+        if wide[field] == tall[field]:
+            print(f'  Review identical {field}: two cuts should be independently authored.')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit('usage: check_series.py <slug>  (run from the Coglogue project root)')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('slug')
+    parser.add_argument('--format', choices=('portrait','landscape','both'))
+    args = parser.parse_args()
     try:
-        validate(sys.argv[1])
-    except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
+        if args.format == 'both':
+            validate_pair(args.slug)
+        else:
+            validate(args.slug, args.format)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
         sys.exit(f'Invalid episode data: {exc}')
