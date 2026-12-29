@@ -1,4 +1,4 @@
-"""Validate a cutaway-3d timeline, using only the Python standard library."""
+"""Validate a Coglogue-3d timeline, using only the Python standard library."""
 import json
 import math
 import sys

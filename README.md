@@ -17,7 +17,7 @@
 | `bilibili-toy` | B站 Toy SDK、安全区/半屏、静态包预检与预览—确认—提审；附带有来源与许可的官方辅助脚本 | [使用说明](skills/bilibili-toy/README.md) · [执行规范](skills/bilibili-toy/SKILL.md) |
 | `personal-writing` | 确定文章主线、事实材料与作者表达，按需配合独立的 humanizer 精修；不附私人偏好 | [使用说明](skills/personal-writing/README.md) · [执行规范](skills/personal-writing/SKILL.md) |
 | `memphis-mini-world` | 用 Canvas 制作固定孟菲斯微缩世界动画，先交付四张样帧，当前版本获确认后再渲染全片 | [使用说明](skills/memphis-mini-world/README.md) · [执行规范](skills/memphis-mini-world/SKILL.md) |
-| `cutaway-3d` | 五段式3D剖面科普、旁白时间轴与Three.js连续动画；先预览确认，再导出MP4 | [使用说明](skills/cutaway-3d/README.md) · [执行规范](skills/cutaway-3d/SKILL.md) |
+| `coglogue-3d` | 独立 3D 剖面科普与 Coglogue · 剖面志系列制作，中英双语、横竖独立构图、字幕校验和交互预览；确认后导出 MP4 | [使用说明](skills/coglogue-3d/README.md) · [执行规范](skills/coglogue-3d/SKILL.md) |
 
 ## 安装
 
@@ -35,7 +35,7 @@ npx skills add jerrywu001/agent-skills --skill xiaohongshu-minitool
 npx skills add jerrywu001/agent-skills --skill bilibili-toy
 npx skills add jerrywu001/agent-skills --skill personal-writing
 npx skills add jerrywu001/agent-skills --skill memphis-mini-world
-npx skills add jerrywu001/agent-skills --skill cutaway-3d
+npx skills add jerrywu001/agent-skills --skill coglogue-3d
 ```
 
 `wechat-article-draft` 已合入主分支，可按上面的同名命令安装；安装 Skill 不等于获得公众号权限或发布授权。
@@ -65,7 +65,7 @@ Agent 需能读取本地文件。其他条件按所用 Skill 判断，不是每�
 | `bilibili-toy` | 静态预检只需 Python 标准库；发布页用现有登录Chrome；Toy CLI安装/OAuth及上传提交均需另获授权 |
 | `personal-writing` | 无额外脚本或服务依赖；humanizer 为可选独立搭档，不随包附送 |
 | `memphis-mini-world` | 现有可见 Chrome / Canvas 2D、Python 3.9+ / Pillow；可选导出脚手架 Node.js 22，像素数值比较另需 NumPy；成片需 FFmpeg / ffprobe |
-| `cutaway-3d` | 时间轴检查只需 Python 标准库；实际制作按需准备 Node/npm、Three.js/Vite、浏览器/WebGL、FFmpeg，音频对齐可选 faster-whisper |
+| `coglogue-3d` | 时间轴和双语分句检查只需 Python 标准库；实际制作按需准备 Node/npm、Three.js、Chrome/WebGL、YoVoice 或现成音轨；系列模式需已有片库工程 |
 
 涉及网页自动化时，可用 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) 等已经配置、获准的工具。草稿工作流要求精确定位后台目标，不另开独立 profile、不用无头浏览器、不自动切前台补救；Memphis 同样复用现有可见 Chrome。其他运行细节以对应 Skill 与实际引擎为准。本库不附作者本机的浏览器包装器，也不会因安装 Skill 就修改 MCP、浏览器或系统配置。
 
@@ -149,7 +149,7 @@ python3 -m venv .venv
 ```
 
 ```text
-使用 cutaway-3d，做一期空调制冷机制的3D剖面预览。
+使用 coglogue-3d，做一期空调制冷机制的 3D 剖面预览。
 先核实结构、旁白与时间轴，展示可编辑预览；等我确认当前版本后再导出MP4。
 ```
 
@@ -196,10 +196,10 @@ python3 -m unittest discover -s skills/xiaohongshu-minitool/tests -p 'test_*.py'
 python3 -m unittest discover -s skills/memphis-mini-world/tests -p 'test_*.py' -v
 node --test skills/memphis-mini-world/tests/*.test.mjs
 python3 -m unittest discover -s skills/bilibili-toy/tests -p 'test_*.py' -v
-python3 -m unittest discover -s skills/cutaway-3d/tests -p 'test_*.py' -v
+python3 -m unittest discover -s skills/coglogue-3d/tests -p 'test_*.py' -v
 ```
 
-这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom/剖面视频GPU渲染、真实小红书或Toy SDK/平台审核、实际Chrome全片导出或用户审批通过。Toy检查器只覆盖部分静态规则，cutaway检查器只覆盖时间轴结构；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
+这些测试使用合成本地夹具；Memphis 的回环接收服务仅在测试中临时启动并清理。它们不证明 pdoom/剖面视频GPU渲染、真实小红书或Toy SDK/平台审核、实际Chrome全片导出或用户审批通过。Toy检查器只覆盖部分静态规则，Coglogue 检查器只覆盖时间轴结构及双语分句与 SRT 的一致性；`personal-writing` 是无脚本的写作工作流，不承诺测量过写作质量或速度提升。
 
 各平台的编辑器与工具接口会变化，操作时仍须观察当前页面、核对目标与权限，不能把文档中的历史控件、DOM、页号或 `[selected]` 标记当作稳定 API 或系统前台状态的证明。验收失败就报告，不以“工具调用成功”冒充已保存。
 
