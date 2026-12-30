@@ -80,6 +80,6 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 - `scripts/check_masters.py`：按双剪计划核对四份落盘 MP4 的编码、时长、帧数和音轨结构，仍需实际解码与审片。
 - `scripts/check_release.py`：检查生产构建是否误含本地审片台。
 - `scripts/ming.py`、`references/ming.md`：换机预检、安装与分段干声。
-- `assets/three/`：可选 TypeScript 模块；使用时保持工程自身渲染和封装流程。
+- `assets/three/`：可选 TypeScript 模块；使用时保持工程自身渲染和封装流程。`film-cut.ts` 支持独立片尾字幕与画幅切换。系列公共片尾的接入和防重复校验见 `references/series.md`，独立作品不自动添加品牌。
 
 本包不含个人账号设置、真实录音、参考图片或生产输出。流程参考来源见主文，未打包所引文章/视频全文。原创文档和脚本采用[MIT](LICENSE)；Three.js、媒体、字体、模型与用户素材仍遵循各自许可，不因本包许可获得再分发权。

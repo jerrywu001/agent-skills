@@ -63,6 +63,32 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(self.cli('check_series.py','example','--format','portrait').returncode,0)
         self.assertNotEqual(self.cli('check_series.py','example','--format','both').returncode,0)
 
+    def test_branded_extension_keeps_body_and_checks_srt(self):
+        path = fixture(self.root,'portrait',75)
+        data = json.loads(path.read_text())
+        data['lengthSeconds'] = 78
+        data['shots'].append([78,0,0,0,13,0,0])
+        data['motion'].append([78,62])
+        data['closing'] = {l:[dict(start=74.5,end=77,text='Brand',word='Brand')] for l in ('zh','en')}
+        media = self.root/'public/media/example/portrait'
+        for l in ('zh','en'):
+            p = media/f'{l}.srt'
+            p.write_text(p.read_text()+'\n\n6\n00:01:14,500 --> 00:01:17,000\nBrand\n')
+        def check():
+            effective = {k:v for k,v in data.items() if k not in ('revision','ends','cues')}
+            rev = hashlib.sha256(json.dumps(effective,sort_keys=True).encode())
+            for l in ('zh','en'):
+                for ext in ('srt','mp3'):
+                    rev.update((media/f'{l}.{ext}').read_bytes())
+            path.write_text(json.dumps(dict(data,revision=rev.hexdigest()[:16])))
+            return self.cli('check_series.py','example','--format','portrait').returncode
+        self.assertEqual(check(),0)
+        data['closing']['zh'][0]['text'] = 'Brand changed'
+        self.assertNotEqual(check(),0)
+        data['closing']['zh'][0]['text'] = 'Brand'
+        data['motion'][1][1] = 45
+        self.assertNotEqual(check(),0)
+
     def test_offline_check_and_consent(self):
         result = self.cli('ming.py','check')
         self.assertNotEqual(result.returncode,0)

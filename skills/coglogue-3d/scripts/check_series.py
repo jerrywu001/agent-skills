@@ -43,8 +43,17 @@ def validate(slug, fmt=None):
         require(data['format'] == fmt, 'wrong cut in ' + fmt)
         tracks(data)
         plan = read_json(Path('episodes') / slug / f'{fmt}.json')
-        require(all(data.get(k) == v for k, v in plan.items()), 'stale cut: plan changed')
-        revision = hashlib.sha256(json.dumps(plan, sort_keys=True).encode())
+        effective = plan.copy()
+        require(not plan.get('brandOutro') or 'closing' in data, 'missing branded ending')
+        if 'closing' in data:
+            require(plan.get('brandOutro', True) and set(data['closing']) == {'zh','en'}, 'unexpected or incomplete ending')
+            tracks(plan)
+            require(data['lengthSeconds'] > plan['lengthSeconds'], 'ending must extend the original cut')
+            for field in ('motion','shots'):
+                require(data[field][:-1] == plan[field], 'changed body: ' + field)
+            effective.update({k:data[k] for k in ('lengthSeconds','motion','shots','closing')})
+        require(all(data.get(k) == v for k, v in effective.items()), 'stale cut: plan changed')
+        revision = hashlib.sha256(json.dumps(effective, sort_keys=True).encode())
         for lang in ('zh', 'en'):
             for ext in ('srt', 'mp3'):
                 payload = (media / f'{lang}.{ext}').read_bytes()
@@ -56,7 +65,7 @@ def validate(slug, fmt=None):
         if manifest:
             require(manifest['format'] == fmt and manifest['tts'] == 'ming', 'wrong recording manifest')
             for field in ('lengthSeconds','scenes','scripts','events'):
-                require(manifest[field] == data[field], 'stale recording manifest: ' + field)
+                require(manifest[field] == plan[field], 'stale recording manifest: ' + field)
         if manifest.get('assembly'):
             assembly=manifest['assembly']
             for key,item in assembly.get('takes',assembly).items():
@@ -89,7 +98,9 @@ def validate(slug, fmt=None):
         require(len(text) == len(cues[lang]) == len(IDS), f'{lang}: chapter count mismatch')
         srt = (media / f'{lang}.srt').read_text(encoding='utf-8-sig')
         blocks = re.split(r'\n\s*\n', srt.strip())
-        require(len(blocks) == len(ends[lang]) == sum(map(len, text)), f'{lang}: sentence count mismatch')
+        tail = data.get('closing', {}).get(lang, [])
+        require('closing' not in data or tail, f'{lang}: missing closing cues')
+        require(len(blocks)-len(tail) == len(ends[lang]) == sum(map(len, text)), f'{lang}: sentence count mismatch')
         rows = []
         for ch, lines in enumerate(text):
             require(lines and len(lines) == len(cues[lang][ch]), f'{lang}: check chapter {ch + 1}')
@@ -100,8 +111,14 @@ def validate(slug, fmt=None):
                 expected = f'{i + 1}\n{srt_time(start)} --> {srt_time(end)}\n{line}'
                 require(blocks[i] == expected, f'{lang}: SRT mismatch at cue {i + 1}')
                 rows.append(dict(word=line, start=start, end=end))
-        check(dict(duration=duration, scenes=scenes, words=rows))
         require(rows[-1]['end'] <= outro, f'{lang}: final caption overlaps outro')
+        for cue in tail:
+            i = len(rows)
+            a,b,line = cue['start'],cue['end'],cue['text']
+            require(outro <= a < b <= duration and cue['word'] in line, f'{lang}: invalid closing cue')
+            require(blocks[i] == f'{i+1}\n{srt_time(a)} --> {srt_time(b)}\n{line}', f'{lang}: closing SRT mismatch')
+            rows.append(dict(word=line, start=a, end=b))
+        check(dict(duration=duration, scenes=scenes, words=rows))
         gap, at = max((round(b['start']-a['end'], 3), a['end']) for a,b in zip(rows, rows[1:]))
         print(f'{slug}/{fmt or "legacy"} {duration}s {lang} ({voice[0]}): {len(rows)} cues, five chapters and SRT OK; '
               f'largest caption gap {gap:.3f}s at {at:.3f}s')

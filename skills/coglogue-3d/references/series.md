@@ -19,6 +19,12 @@
 - 用原始 WAV 的静音与本地转写/听审交叉核对断句，再设置 `episodes/<slug>/<format>-speech.json`（旧单时间轴 Ming 用 `scripts/<slug>-ming-speech.json`，Qwen 用 `scripts/<slug>-speech.json`）：按语言和章记录 `at`（片中入点）、`duration`（原长）、`cues`（分句）与 `breaths`（可选句内剪口）。每个三元组都是以原始 WAV 为基准的静音起止和保留秒数；重录后重新定位，不能沿用别集数字。`scripts/mix-episode.py` 的 `paragraph` 只剪停顿、不拉伸人声；接好拟音、SRT 和结束时间输出。调整 `events` 后刷新清单再混音，成片 URL 对应本次混音版本，避免缓存旧音轨。
 - 五层声音：旁白、配乐、关键机构拟音、场景环境音、运镜转场。依据事件生成拟音，不靠均匀节拍猜时间。目标约 −16 LUFS，留峰值余量；检查双语实测时长和尾句，音量读数不代表听感。双剪版 `public/media/<slug>/<format>/{zh,en}.mp3`、同名 `.srt` 和 `src/lib/editions/<slug>-<format>.json` 来自同一次混音。旧片保留原路径和时长。模型和中间文件不进发布目录。
 
+### 公共片尾
+
+- 适用于带 `episodes/brand/outro.json` 和 `scripts/brand_outro.py` 的剖面志工程。使用私有工程中已确认的四份片尾混音，不从头生成；换机缺资源时先恢复同版本的工程文件，不新录替代，不把音频拷进公开 Skill。纯播放和导出使用已合成的分画幅 MP3、字幕和剪辑 JSON。
+- 正文计划的 `events.outro` 是切入点，保留原五章和短标志收尾。`mix-episode.py --format` 在暂存区调用 `finish`，自动合入原速口播、同步 SRT、延展机位和机构时钟，按两语较长者向上取整。已有未加口播的双剪版先备份，获准后才用 `python scripts/brand_outro.py <slug>`（使用混音环境）；已有 `closing` 禁止二次叠加。需要保留原样的剪辑显式设置 `brandOutro: false`。没有该工作流的工程不要直接套脚本。
+- 片尾四种版本按画幅和语言复用，正文、滴答等本集音效留在本集。横版左侧、竖版上方预留签名位置，运动主体不要被遮住，字幕独立开关。检查正文末句、标志三拍、品牌名发音、关注或订阅句和末帧；切画幅时分别映射正文和片尾。交付秒数读生成的 `src/lib/editions/`，不是正文计划。`closing.zh/en` 是独立的绝对秒字幕，不要塞进原录音或改动其收据。
+
 ## 3. 双画幅动画和网站
 
 - 先读 `render-kit.md`，从工程或 Skill 的 `assets/three/` 复用 `film-craft`、`film-motion`、`film-studio` 和 `film-lens`。所有新增浏览器模块须同步到封面脚本映射。

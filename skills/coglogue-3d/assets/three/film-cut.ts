@@ -8,6 +8,7 @@ type Bilingual<T> = Record<Locale,T>;
 export type Timeline = {lengthSeconds:number;scenes:{id:string;start:number}[]};
 export type CutPlan = Timeline & {
   format: FilmFormat;
+  brandOutro?:boolean;
   scripts: Bilingual<string[][]>;
   events: {outro:number};
   motion: number[][]; // [cut second, model second]; holds and replays are explicit
@@ -18,6 +19,7 @@ export type CutPlan = Timeline & {
 };
 export type FilmCut = CutPlan & {
   revision:string;
+  closing?:Bilingual<{start:number;end:number;text:string;word:string}[]>;
   cues:Bilingual<number[][]>;
   ends:Bilingual<number[]>;
 };
@@ -67,15 +69,29 @@ export function validateCut(cut:FilmCut,format:FilmFormat,ids:string[]){
       }
     });
     if(row!==ends.length)throw Error(`${format}/${lang}: wrong end count`);
+    if(cut.closing){
+      const lines=cut.closing[lang];
+      previous=cut.events.outro;
+      if(!lines?.length)throw Error(`${format}/${lang}: missing closing narration`);
+      for(const {start,end,text,word} of lines){
+        if(!(start>=previous&&start<end&&end<=cut.lengthSeconds&&text.trim()&&text.includes(word)))throw Error(`${format}/${lang}: invalid closing cue`);
+        previous=end;
+      }
+    }
   }
 }
 
 export function chapterIndex(t:number,cut:Timeline){return Math.max(0,cut.scenes.findLastIndex(s=>s.start<=t));}
 
 // Switching cuts preserves the current idea, not a percentage of the whole film.
-export function timeInCut(t:number,from:Timeline,to:Timeline){
+type SwitchingTrack=Timeline & Partial<Pick<FilmCut,'closing'|'events'>>;
+export function timeInCut(t:number,from:SwitchingTrack,to:SwitchingTrack){
   if(t>=from.lengthSeconds)return to.lengthSeconds;
   const i=chapterIndex(t,from),a=from.scenes[i].start,b=to.scenes[i].start;
+  if(i===from.scenes.length-1&&from.closing&&to.closing&&from.events&&to.events){
+    const x=from.events.outro,y=to.events.outro;
+    return t<x?b+(t-a)/(x-a)*(y-b):y+(t-x)/(from.lengthSeconds-x)*(to.lengthSeconds-y);
+  }
   const part=(Math.max(a,t)-a)/((from.scenes[i+1]?.start??from.lengthSeconds)-a);
   return b+part*((to.scenes[i+1]?.start??to.lengthSeconds)-b);
 }
@@ -87,6 +103,7 @@ export function modelTime(cut:FilmCut,t:number){
 }
 
 export function cutLine(cut:FilmCut,lang:Locale,t:number){
+  if(t>=cut.events.outro)return cut.closing?.[lang].find(c=>t>=c.start&&t<c.end)??null;
   const ch=chapterIndex(t,cut),cues=cut.cues[lang],i=cues[ch].findLastIndex(at=>at<=t);
   if(i<0)return null;
   const row=cues.slice(0,ch).reduce((n,c)=>n+c.length,0)+i,end=cut.ends[lang][row];
